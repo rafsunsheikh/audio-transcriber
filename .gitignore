@@ -1,0 +1,23 @@
+# --- Whisper model weights (large binaries — never commit) ---
+models/*.bin
+
+# --- Runtime data (user audio + generated transcripts) ---
+uploads/*
+transcripts/*
+!uploads/.gitkeep
+!transcripts/.gitkeep
+!models/.gitkeep
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+
+# --- OS / editor cruft ---
+.DS_Store
+Icon?
+*.swp
+.idea/
+.vscode/

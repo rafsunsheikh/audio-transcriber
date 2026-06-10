@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audio Transcriber</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main>
+    <h1>🎙️ Audio Transcriber</h1>
+    <p class="sub">Local, offline speech-to-text powered by whisper.cpp (large-v3).</p>
+
+    {% set ready = env.ffmpeg and env.whisper_cli and env.model %}
+    {% if not ready %}
+    <div class="banner error">
+      <strong>Setup incomplete.</strong>
+      {% if not env.ffmpeg %}<div>• ffmpeg not found</div>{% endif %}
+      {% if not env.whisper_cli %}<div>• whisper-cli not found</div>{% endif %}
+      {% if not env.model %}<div>• model missing ({{ env.model_path }})</div>{% endif %}
+      <div>Run <code>./install.sh</code> and reload.</div>
+    </div>
+    {% endif %}
+
+    <form id="form">
+      <label class="drop" id="drop">
+        <input type="file" id="audio" name="audio"
+               accept=".m4a,.mp3,.wav,.aac,.flac,.ogg,.opus,.mp4,.mov,.webm,.mkv" required />
+        <span id="dropText">Click to choose an audio file, or drop it here</span>
+      </label>
+
+      <div class="row">
+        <div class="field">
+          <label for="language">Source language</label>
+          <select id="language" name="language">
+            <option value="auto" selected>Auto-detect</option>
+            <option value="bn">Bengali (bn)</option>
+            <option value="en">English (en)</option>
+            <option value="hi">Hindi (hi)</option>
+            <option value="ur">Urdu (ur)</option>
+            <option value="ar">Arabic (ar)</option>
+            <option value="es">Spanish (es)</option>
+            <option value="fr">French (fr)</option>
+          </select>
+        </div>
+        <div class="field check">
+          <label><input type="checkbox" id="translate" name="translate" /> Also translate to English</label>
+        </div>
+      </div>
+
+      <button type="submit" id="submit" {% if not ready %}disabled{% endif %}>Transcribe</button>
+    </form>
+
+    <div id="status" class="hidden">
+      <div class="spinner"></div>
+      <span id="statusText">Transcribing… this can take a few minutes for long files.</span>
+    </div>
+
+    <section id="results" class="hidden">
+      <div class="result-head">
+        <h2>Result</h2>
+        <span id="meta" class="meta"></span>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h3 id="transcriptTitle">Transcript</h3>
+          <span id="dlTranscript"></span>
+        </div>
+        <pre id="transcript"></pre>
+      </div>
+
+      <div class="block hidden" id="translationBlock">
+        <div class="block-head">
+          <h3>English translation</h3>
+          <span id="dlTranslation"></span>
+        </div>
+        <pre id="translation"></pre>
+      </div>
+    </section>
+
+    <div id="error" class="banner error hidden"></div>
+  </main>
+
+  <script>
+    const form = document.getElementById('form');
+    const fileInput = document.getElementById('audio');
+    const dropText = document.getElementById('dropText');
+    const drop = document.getElementById('drop');
+    const statusBox = document.getElementById('status');
+    const results = document.getElementById('results');
+    const errorBox = document.getElementById('error');
+
+    fileInput.addEventListener('change', () => {
+      dropText.textContent = fileInput.files.length
+        ? fileInput.files[0].name
+        : 'Click to choose an audio file, or drop it here';
+    });
+    ['dragover', 'dragenter'].forEach(e =>
+      drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(e =>
+      drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', ev => {
+      if (ev.dataTransfer.files.length) {
+        fileInput.files = ev.dataTransfer.files;
+        fileInput.dispatchEvent(new Event('change'));
+      }
+    });
+
+    function link(name) {
+      return `<a href="/download/${encodeURIComponent(name)}">⬇ ${name.split('.').pop()}</a>`;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.add('hidden');
+      results.classList.add('hidden');
+      statusBox.classList.remove('hidden');
+      document.getElementById('submit').disabled = true;
+
+      try {
+        const res = await fetch('/transcribe', { method: 'POST', body: new FormData(form) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Transcription failed.');
+
+        document.getElementById('meta').textContent =
+          `language: ${data.language}` + (data.source ? ` · ${data.source}` : '');
+        document.getElementById('transcriptTitle').textContent =
+          `Transcript (${data.language})`;
+        document.getElementById('transcript').textContent = data.transcript || '(empty)';
+        document.getElementById('dlTranscript').innerHTML =
+          (data.outputs.transcript_txt ? link(data.outputs.transcript_txt) : '') +
+          (data.outputs.transcript_srt ? ' ' + link(data.outputs.transcript_srt) : '');
+
+        const tBlock = document.getElementById('translationBlock');
+        if (data.translation !== undefined) {
+          document.getElementById('translation').textContent = data.translation || '(empty)';
+          document.getElementById('dlTranslation').innerHTML =
+            (data.outputs.translation_txt ? link(data.outputs.translation_txt) : '') +
+            (data.outputs.translation_srt ? ' ' + link(data.outputs.translation_srt) : '');
+          tBlock.classList.remove('hidden');
+        } else {
+          tBlock.classList.add('hidden');
+        }
+        results.classList.remove('hidden');
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+      } finally {
+        statusBox.classList.add('hidden');
+        document.getElementById('submit').disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
