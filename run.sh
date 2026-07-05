@@ -38,8 +38,35 @@ command -v whisper-stream >/dev/null \
   || { echo "❌ whisper-stream not found — run: brew install whisper-cpp"; exit 1; }
 [ -f "$STREAM_MODEL" ] \
   || { echo "❌ Live speech model missing: $STREAM_MODEL  (run ./install.sh)"; exit 1; }
-curl -s "http://127.0.0.1:11434/api/tags" >/dev/null 2>&1 \
-  || echo "⚠️  Ollama doesn't seem to be running — translations need it. Start it with:  ollama serve"
+
+# --- Ensure Ollama (the translator) is running ------------------------------
+# Start it ourselves if it isn't already up, and shut it back down on exit.
+OLLAMA_STARTED=0
+ollama_up() { curl -s "http://127.0.0.1:11434/api/tags" >/dev/null 2>&1; }
+if ! command -v ollama >/dev/null 2>&1; then
+  echo "⚠️  'ollama' not found — install from https://ollama.com (translations need it)."
+elif ollama_up; then
+  echo "✓ Ollama already running"
+else
+  echo "▶ Starting Ollama…"
+  ollama serve > /tmp/ollama-serve.log 2>&1 &
+  OLLAMA_PID=$!
+  OLLAMA_STARTED=1
+  for _ in $(seq 1 40); do          # wait up to ~20s for the API to come up
+    if ollama_up; then break; fi
+    sleep 0.5
+  done
+  if ollama_up; then echo "✓ Ollama is up"
+  else echo "⚠️  Ollama didn't start in time — check /tmp/ollama-serve.log"; fi
+fi
+
+cleanup() {
+  if [ "${OLLAMA_STARTED:-0}" = "1" ]; then
+    echo "  Stopping Ollama (we started it)…"
+    kill "$OLLAMA_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT INT TERM
 
 IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo 127.0.0.1)"
 echo ""
@@ -57,4 +84,5 @@ echo ""
   elif command -v xdg-open >/dev/null 2>&1; then xdg-open "http://${IP}:${PORT}/live"
   fi ) >/dev/null 2>&1 &
 
-exec python app.py
+# Not `exec`, so the cleanup trap runs (and stops Ollama) when the app exits.
+python app.py
