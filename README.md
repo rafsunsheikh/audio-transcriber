@@ -8,6 +8,11 @@ entirely on-device with [whisper.cpp](https://github.com/ggerganov/whisper.cpp) 
 Built for multilingual speech (originally Bengali call recordings with code-switched
 English), but works for any language Whisper supports.
 
+> **🎧 Teaching a class?** There's also a **live mode**: your Mac listens to your
+> lecture and streams real-time **Chinese & Vietnamese** captions + speech to your
+> students' phones over the classroom Wi-Fi — fully offline. Run `./run.sh` and see
+> **[LIVE.md](LIVE.md)**.
+
 ---
 
 ## Quick start

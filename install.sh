@@ -52,5 +52,14 @@ else
   curl -L --fail --progress-bar -o "$MODEL_FILE" "$MODEL_URL"
 fi
 
+# Live lecture mode uses a small English model for low-latency streaming.
+LIVE_MODEL="models/ggml-small.en.bin"
+if [ ! -f "$LIVE_MODEL" ]; then
+  echo "    Downloading $LIVE_MODEL (~465 MB, for live lecture mode)..."
+  curl -L --fail --progress-bar -o "$LIVE_MODEL" \
+    "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin"
+fi
+
 bold "✅ Install complete."
-echo "Start the app with:  ./run.sh"
+echo "Start everything with:  ./run.sh"
+echo "  (live lecture console + batch transcriber — see LIVE.md)"

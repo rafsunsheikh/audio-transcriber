@@ -140,3 +140,91 @@ pre {
 .banner code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 5px; }
 
 .hidden { display: none !important; }
+
+/* ============================================================
+   Live lecture mode (teacher console + student view)
+   ============================================================ */
+
+.live-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.live-top h1 { font-size: 1.4rem; }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted);
+  display: inline-block; vertical-align: middle; margin-right: 6px; }
+.dot.on { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+.dot.off { background: var(--error); }
+
+.pill {
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  border-radius: 999px; padding: 8px 16px; font-size: .95rem; cursor: pointer;
+}
+.pill:hover { border-color: var(--accent); }
+.pill.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+
+/* Teacher console */
+.console-grid { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+.console-grid .panel { flex: 1; min-width: 280px; }
+.panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px;
+}
+.qr-box { background: #fff; padding: 14px; border-radius: 12px; display: inline-block; }
+.qr-box svg { display: block; width: 220px; height: 220px; }
+.url-big {
+  font-family: "SF Mono", Menlo, monospace; font-size: 1.25rem; font-weight: 600;
+  color: var(--accent); word-break: break-all; margin: 8px 0 4px;
+}
+.big-btn {
+  width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 1.1rem;
+  font-weight: 700; cursor: pointer; margin-top: 6px;
+}
+.big-btn.go { background: var(--accent-2); color: #06210f; }
+.big-btn.stop { background: var(--error); color: #2b0707; }
+.stat { display: flex; justify-content: space-between; padding: 8px 0;
+  border-bottom: 1px solid var(--border); font-size: .95rem; }
+.stat:last-child { border-bottom: none; }
+.stat .k { color: var(--muted); }
+.feed { max-height: 300px; overflow-y: auto; font-size: .92rem; }
+.feed .en { color: var(--muted); }
+.feed .tr { margin: 2px 0 12px; }
+
+/* Student view */
+body.student { background: var(--bg); }
+.student main { max-width: 900px; padding-top: 20px; }
+.captions {
+  margin-top: 8px; padding-bottom: 40vh;
+}
+.cap {
+  font-size: var(--cap-size, 2rem); line-height: 1.5; margin: 0 0 18px;
+  color: var(--muted); opacity: .55; transition: opacity .3s, color .3s;
+}
+.cap.current { color: var(--text); opacity: 1; font-weight: 600; }
+.cap .placeholder { color: var(--accent); opacity: .6; font-style: italic; }
+.cap .sub-en { display: block; font-size: .6em; color: var(--muted); opacity: .7; margin-top: 4px; }
+.cap.speaking::before { content: "🔊 "; }
+
+.controlbar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: rgba(15,23,42,.92); backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+  flex-wrap: wrap; justify-content: center;
+}
+.controlbar .pill { padding: 10px 14px; }
+
+.overlay {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px; padding: 24px; text-align: center; z-index: 50;
+}
+.overlay h1 { font-size: 1.8rem; margin: 0; }
+.overlay p { color: var(--muted); margin: 0; max-width: 420px; }
+.lang-choices { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.lang-choices .pill { font-size: 1.3rem; padding: 16px 28px; }
+.start-btn {
+  background: var(--accent-2); color: #06210f; border: none; border-radius: 12px;
+  padding: 16px 40px; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+}
+.start-btn:disabled { opacity: .4; cursor: not-allowed; }
