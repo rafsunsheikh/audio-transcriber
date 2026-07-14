@@ -29,6 +29,5 @@ audio_file/
 models/ct2/
 # Research outputs derived from private recordings (keep local)
 research/
-# Local Claude Code settings / temp files
-.claude/settings.local.json
-.claude/*.tmp.*
+# Local editor / tool config
+.claude/
