@@ -30,6 +30,12 @@ TRANSCRIPTS_DIR = BASE_DIR / "transcripts"
 # Model file can be overridden with the MODEL_PATH env var.
 MODEL_PATH = Path(os.environ.get("MODEL_PATH", MODELS_DIR / "ggml-large-v3.bin"))
 
+# Optional Silero VAD model. When present, whisper splits the audio on natural
+# pauses instead of fixed 30 s windows -- this captures far more speech on long
+# recordings and phone calls (fewer dropped/compressed segments).
+VAD_MODEL_PATH = Path(os.environ.get(
+    "VAD_MODEL_PATH", MODELS_DIR / "ggml-silero-v5.1.2.bin"))
+
 # Allow overriding the binaries (useful on non-Homebrew systems).
 WHISPER_BIN = os.environ.get("WHISPER_BIN", "whisper-cli")
 FFMPEG_BIN = os.environ.get("FFMPEG_BIN", "ffmpeg")
@@ -63,7 +69,12 @@ def check_environment() -> dict:
 
 def _run(cmd: list[str]) -> str:
     """Run a subprocess, raising TranscriptionError on failure."""
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    # whisper-cli/ffmpeg can emit non-UTF-8 bytes on their console (progress
+    # output, partial multibyte chars); decode leniently so we never crash while
+    # merely *reading* their logs. The actual transcript files are written by the
+    # tools themselves, not parsed from this stream.
+    proc = subprocess.run(cmd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         raise TranscriptionError(
             f"Command failed ({' '.join(cmd[:2])} ...):\n{proc.stderr.strip()[-2000:]}"
@@ -90,9 +101,13 @@ def detect_language(wav: Path) -> str:
 def _whisper(wav: Path, out_base: Path, language: str, translate: bool) -> None:
     """Run one whisper pass, emitting <out_base>.txt and <out_base>.srt."""
     cmd = [WHISPER_BIN, "-m", str(MODEL_PATH), "-f", str(wav),
-           "-mc", "0",                       # prevent repetition loops
+           "-mc", "0",                       # prevent runaway repetition loops
            "--output-txt", "--output-srt",
            "-of", str(out_base)]
+    if VAD_MODEL_PATH.exists():
+        # VAD segmentation splits on natural pauses -> captures far more speech
+        # on long/continuous audio. Combined with -mc 0 above to stay loop-free.
+        cmd += ["--vad", "--vad-model", str(VAD_MODEL_PATH)]
     if language and language != "auto":
         cmd += ["--language", language]
     if translate:

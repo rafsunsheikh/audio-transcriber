@@ -21,3 +21,14 @@ Icon?
 *.swp
 .idea/
 .vscode/
+
+# --- Added when refocusing on batch + HQ transcription ---
+# User audio inputs (private recordings — never commit)
+audio_file/
+# Converted CTranslate2 models (large binaries)
+models/ct2/
+# Research outputs derived from private recordings (keep local)
+research/
+# Local Claude Code settings / temp files
+.claude/settings.local.json
+.claude/*.tmp.*

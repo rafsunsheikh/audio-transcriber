@@ -48,6 +48,26 @@
         </div>
       </div>
 
+      <div class="row">
+        <div class="field check">
+          <label><input type="checkbox" id="hq" name="hq" /> High quality (offline large-v3)</label>
+        </div>
+        <div class="field check">
+          <label><input type="checkbox" id="diarize" name="diarize" /> Label speakers</label>
+        </div>
+        <div class="field">
+          <label for="denoise">Denoise</label>
+          <select id="denoise" name="denoise">
+            <option value="ffmpeg" selected>Standard (ffmpeg)</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+      </div>
+      <p class="sub" id="hqNote" style="font-size:.82rem; margin:.4rem 0 0">
+        High quality uses the on-device large-v3 + diarization pipeline — clearer on
+        good audio, but slower (minutes). Speaker labels use your Hugging Face setup.
+      </p>
+
       <button type="submit" id="submit" {% if not ready %}disabled{% endif %}>Transcribe</button>
     </form>
 
