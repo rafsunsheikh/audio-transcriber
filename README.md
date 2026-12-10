@@ -16,6 +16,8 @@
     A fully <strong>offline</strong> audio transcriber — upload a recording, get a clean
     transcript. No cloud, no API keys, nothing leaves your machine.
     <br /><br />
+    <a href="https://rafsunsheikh.github.io/audio-transcriber/"><strong>Project page »</strong></a>
+    &middot;
     <a href="#getting-started"><strong>Get started »</strong></a>
     <br /><br />
     <a href="#usage">Usage</a>
@@ -241,6 +243,7 @@ audio-transcriber/
 │   └── index.html      # upload UI + results page
 ├── static/
 │   └── style.css       # styling
+├── docs/               # project page (GitHub Pages) and its screenshots
 ├── models/             # (gitignored) Whisper weights, fetched by install.sh
 ├── uploads/            # (gitignored) uploaded audio + intermediate WAVs
 ├── transcripts/        # (gitignored) generated .txt / .srt / .md outputs
@@ -280,12 +283,14 @@ MD Rafsun Sheikh — [@rafsunsheikh](https://github.com/rafsunsheikh)
 
 Project link: [https://github.com/rafsunsheikh/audio-transcriber](https://github.com/rafsunsheikh/audio-transcriber)
 
+Project page: [https://rafsunsheikh.github.io/audio-transcriber/](https://rafsunsheikh.github.io/audio-transcriber/)
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ACKNOWLEDGMENTS -->
 ## Acknowledgments
 
-- [whisper.cpp](https://github.com/ggerganov/whisper.cpp) — on-device Whisper inference
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) — on-device Whisper inference
 - [OpenAI Whisper](https://github.com/openai/whisper) — the underlying speech model
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) — CTranslate2 Whisper engine
 - [pyannote.audio](https://github.com/pyannote/pyannote-audio) — speaker diarization

@@ -80,7 +80,9 @@ def transcribe_route():
     high_quality = request.form.get("hq") == "on"
     diarize = request.form.get("diarize") == "on"
 
-    saved = tr.UPLOADS_DIR / f.filename
+    # Never trust the browser's file name: keep only a safe base name so an upload
+    # such as "../../x.wav" cannot be written outside the uploads folder.
+    saved = tr.UPLOADS_DIR / (tr._safe_stem(f.filename) + ext)
     f.save(saved)
 
     # High-quality offline path: faster-whisper large-v3 + optional diarization.
